@@ -16,96 +16,111 @@ All columns for each table are covered below, plus explanations for unique colum
 
 ### characters
 
-`character_id: SERIAL PRIMARY KEY`
-`character_name: TEXT NOT NULL`
-`description: TEXT`
-`notes: TEXT`
-`secret: BOOLEAN DEFAULT FALSE`
-`created: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`modified: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`custom_fields: JSONB`
+```
+character_id: SERIAL PRIMARY KEY
+character_name: TEXT NOT NULL
+description: TEXT
+notes: TEXT
+secret: BOOLEAN DEFAULT FALSE
+created: TIMESTAMPTZ NOT NULL DEFAULT Now()
+modified: TIMESTAMPTZ NOT NULL DEFAULT Now()
+custom_fields: JSONB
+```
+
 
 ### events
 
-`event_id: SERIAL PRIMARY KEY`
-`event_headline: TEXT NOT NULL`
-`description: TEXT`
-`year: INTEGER`
-`month: INTEGER`
-`dofm: INTEGER`
-`time: INTEGER`
-`notes: TEXT`
-`secret: BOOLEAN DEFAULT FALSE`
-`created: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`modified: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`custom_fields: JSONB`
+```
+event_id: SERIAL PRIMARY KEY
+event_headline: TEXT NOT NULL
+description: TEXT
+year: INTEGER
+month: INTEGER
+dofm: INTEGER
+time: INTEGER
+notes: TEXT
+secret: BOOLEAN DEFAULT FALSE
+created: TIMESTAMPTZ NOT NULL DEFAULT Now()
+modified: TIMESTAMPTZ NOT NULL DEFAULT Now()
+custom_fields: JSONB
+```
 
 `year`, `month`, `dofm`, `time`:  These will be displayed on and edited through the event page. They will also be used to determine event's tab location in the Timeline. Constraints will be determined programmatically, defaulting to standard Gregorian calendar, editable through config interface to allow for fictional calendar systems.  May add a duration column, or 'end on' columns, if it seems appropriate.
 
 ### factions
 
-`faction_id: SERIAL PRIMARY KEY`
-`faction_name: TEXT NOT NULL`
-`description: TEXT`
-`notes: TEXT`
-`is_species: BOOLEAN DEFAULT FALSE`
-`secret: BOOLEAN DEFAULT FALSE`
-`created: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`modified: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`custom_fields: JSONB`
+```
+faction_id: SERIAL PRIMARY KEY
+faction_name: TEXT NOT NULL
+description: TEXT
+notes: TEXT
+is_species: BOOLEAN DEFAULT FALSE
+secret: BOOLEAN DEFAULT FALSE
+created: TIMESTAMPTZ NOT NULL DEFAULT Now()
+modified: TIMESTAMPTZ NOT NULL DEFAULT Now()
+custom_fields: JSONB
+```
 
 `is_species` column is used to determine whether the faction entry appears under Factions or under Species, and may determine what connections a faction can have (for example, a faction lacking the `is_species` flag will not be selectable as a character's species from the character page). This is selected at creation. May be toggle able through some special edit dialog on faction/species page? If so, require check against any characters listed as species before removing toggle.
 
 ### powers
 
-`power_id: SERIAL PRIMARY KEY`
-`power_name: TEXT NOT NULL`
-`description: TEXT`
-`limits: TEXT`
-`notes: TEXT`
-`secret: BOOLEAN DEFAULT FALSE`
-`created: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`modified: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`custom_fields: JSONB`
+```
+power_id: SERIAL PRIMARY KEY
+power_name: TEXT NOT NULL
+description: TEXT
+limits: TEXT
+notes: TEXT
+secret: BOOLEAN DEFAULT FALSE
+created: TIMESTAMPTZ NOT NULL DEFAULT Now()
+modified: TIMESTAMPTZ NOT NULL DEFAULT Now()
+custom_fields: JSONB
+```
 
 `limits` also displays on and is editable through the Powers page, just like `description` and `notes`; it exists to provide an additional category of organization to the user without having to use a custom field.
 
 ### locations
 
-`location_id: SERIAL PRIMARY KEY`
-`location_name: TEXT NOT NULL`
-`description: TEXT`
-`notes: TEXT`
-`secret: BOOLEAN DEFAULT FALSE`
-`created: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`modified: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`custom_fields: JSONB`
+```
+location_id: SERIAL PRIMARY KEY
+location_name: TEXT NOT NULL
+description: TEXT
+notes: TEXT
+secret: BOOLEAN DEFAULT FALSE
+created: TIMESTAMPTZ NOT NULL DEFAULT Now()
+modified: TIMESTAMPTZ NOT NULL DEFAULT Now()
+custom_fields: JSONB
+```
 
 ### maps
 
-`map_id: SERIAL PRIMARY KEY`
-`map_name: TEXT NOT NULL`
-`caption: TEXT`
-`notes: TEXT`
-`secret: BOOLEAN DEFAULT FALSE`
-`created: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`modified: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`custom_fields: JSONB`
+```
+map_id: SERIAL PRIMARY KEY
+map_name: TEXT NOT NULL
+caption: TEXT
+notes: TEXT
+secret: BOOLEAN DEFAULT FALSE
+created: TIMESTAMPTZ NOT NULL DEFAULT Now()
+modified: TIMESTAMPTZ NOT NULL DEFAULT Now()
+custom_fields: JSONB
+```
 
 Maps don't have a separate space for description, because that would be handled in relevant location entry, instead having only a caption which will be programmatically limited to a reasonable length to display on the map image.
 
 ### images
 
-`image_id: SERIAL PRIMARY KEY`
-`image_name: TEXT NOT NULL`
-`orig_filename: TEXT NOT NULL`
-`caption: TEXT`
-`notes: TEXT`
-`secret: BOOLEAN DEFAULT FALSE`
-`created: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`modified: TIMESTAMPTZ NOT NULL DEFAULT Now()`
-`thumbnail: BYTEA NOT NULL`
-`file_data: BYTEA NOT NULL`
+```
+image_id: SERIAL PRIMARY KEY
+image_name: TEXT NOT NULL
+orig_filename: TEXT NOT NULL
+caption: TEXT
+notes: TEXT
+secret: BOOLEAN DEFAULT FALSE
+created: TIMESTAMPTZ NOT NULL DEFAULT Now()
+modified: TIMESTAMPTZ NOT NULL DEFAULT Now()
+thumbnail: BYTEA NOT NULL
+file_data: BYTEA NOT NULL
+```
 
 `orig_filename` and `caption` will be displayed on image detail page, and editable from there. `thumbnail` will be created by the program and stored alongside original file data `file_data`. 
 
@@ -113,133 +128,165 @@ Maps don't have a separate space for description, because that would be handled 
 
 ### images_relations
 
-`image_id: INTEGER REFERENCES images(image_id) ON DELETE RESTRICT`
-`character_id: INTEGER REFERENCES characters ON DELETE CASCADE ON UPDATE CASCADE`
-`event_id: INTEGER REFERENCES events ON DELETE CASCADE ON UPDATE CASCADE`
-`faction_id: INTEGER REFERENCES factions ON DELETE CASCADE ON UPDATE CASCADE`
-`power_id: INTEGER REFERENCES powers ON DELETE CASCADE ON UPDATE CASCADE`
-`location_id: INTEGER REFERENCES locations ON DELETE CASCADE ON UPDATE CASCADE`
-`map_id: INTEGER REFERENCES maps ON DELETE CASCADE ON UPDATE CASCADE`
+```
+image_id: INTEGER REFERENCES images(image_id) ON DELETE RESTRICT
+character_id: INTEGER REFERENCES characters ON DELETE CASCADE ON UPDATE CASCADE
+event_id: INTEGER REFERENCES events ON DELETE CASCADE ON UPDATE CASCADE
+faction_id: INTEGER REFERENCES factions ON DELETE CASCADE ON UPDATE CASCADE
+power_id: INTEGER REFERENCES powers ON DELETE CASCADE ON UPDATE CASCADE
+location_id: INTEGER REFERENCES locations ON DELETE CASCADE ON UPDATE CASCADE
+map_id: INTEGER REFERENCES maps ON DELETE CASCADE ON UPDATE CASCADE
+```
 
 Unlike other relationship tables, `images_relations` connects the image id to as many different places as it needs to go, and doesn't contain a descriptor. It is intended to not allow image deletion if any entity still references the image in question. 
 
 ### character_relations
 
-`primary_character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE`
-`secondary_character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE`
-`relationship_from_pc: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_sc: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+primary_character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE
+secondary_character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE
+relationship_from_pc: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_sc: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ### character_event_relations
 
-`character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE`
-`event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE`
-`relationship_from_c: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_e: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE
+event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE
+relationship_from_c: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_e: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ## character_faction_relations
 
-`character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE`
-`faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE`
-`relationship_from_c: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_f: TEXT NOT NULL DEFAULT 'Relationship'`
-`character_is_species: BOOLEAN DEFAULT FALSE`
+```
+character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE
+faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE
+relationship_from_c: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_f: TEXT NOT NULL DEFAULT 'Relationship'
+character_is_species: BOOLEAN DEFAULT FALSE
+```
 
 `character_is_species`, if `TRUE`, will cause this species to appear as character's species on the character page. Editable from character page, can only select species which have `is_species` enabled.
 
 ### character_power_relations
 
-`character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE`
-`power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE`
-`relationship_from_c: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_p: TEXT NOT NULL DEFAULT 'Relationship'`
-`details: TEXT`
+```
+character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE
+power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE
+relationship_from_c: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_p: TEXT NOT NULL DEFAULT 'Relationship'
+details: TEXT
+```
 
 `details` will appear on the character page in the powers section under each power. This additional column is necessary because the details of a character's ability with a given power can vary dramatically. Editable from character page.
 
 ### character_location_relations
 
-`character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE`
-`location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE`
-`relationship_from_c: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_l: TEXT NOT NULL DEFAULT 'Relationship'`
-`is_homeland: BOOLEAN NOT NULL DEFAULT FALSE`
+```
+character_id: INTEGER NOT NULL REFERENCES characters ON DELETE CASCADE
+location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE
+relationship_from_c: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_l: TEXT NOT NULL DEFAULT 'Relationship'
+is_homeland: BOOLEAN NOT NULL DEFAULT FALSE
+```
 
 `is_homeland`, if `TRUE`, will cause this location to appear as character's homeland on the character page. Editable from character page.
 
 ### event_faction_relations
 
-`event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE`
-`faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE`
-`relationship_from_e: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_f: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE
+faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE
+relationship_from_e: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_f: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ### event_event_relations
 
-`primary_event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE`
-`secondary_event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE`
-`relationship_from_pe: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_se: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+primary_event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE
+secondary_event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE
+relationship_from_pe: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_se: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ### event_location_relations
 
-`event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE`
-`location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE`
-`relationship_from_e: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_l: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE
+location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE
+relationship_from_e: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_l: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ### faction_faction_relations
 
-`primary_faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE`
-`secondary_faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE`
-`relationship_from_pf: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_sf: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+primary_faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE
+secondary_faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE
+relationship_from_pf: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_sf: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ### faction_location_relations
 
-`faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE`
-`location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE`
-`relationship_from_f: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_l: TEXT NOT NULL DEFAULT 'Relationship'`
-`is_homeland: BOOLEAN NOT NULL DEFAULT FALSE`
+```
+faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE
+location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE
+relationship_from_f: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_l: TEXT NOT NULL DEFAULT 'Relationship'
+is_homeland: BOOLEAN NOT NULL DEFAULT FALSE
+```
 
 `is_homeland`, if `TRUE`, will cause this location to appear as faction (or species) homeland on the faction page. Editable from faction page.
 
 ### faction_power_relations
 
-`faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE`
-`power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE`
-`relationship_from_f: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_p: TEXT NOT NULL DEFAULT 'Relationship'`
-`details: TEXT`
+```
+faction_id: INTEGER NOT NULL REFERENCES factions ON DELETE CASCADE
+power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE
+relationship_from_f: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_p: TEXT NOT NULL DEFAULT 'Relationship'
+details: TEXT
+```
 
 `details` will appear on the faction (or species) page in the powers section under each power. This additional column is necessary because the details of ability with a given power can vary dramatically. Editable from faction page.
 
 ### power_event_relations
 
-`power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE`
-`event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE`
-`relationship_from_p: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_e: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE
+event_id: INTEGER NOT NULL REFERENCES events ON DELETE CASCADE
+relationship_from_p: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_e: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ### power_power_relations
 
-`primary_power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE`
-`secondary_power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE`
-`relationship_from_pp: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_sp: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+primary_power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE
+secondary_power_id: INTEGER NOT NULL REFERENCES powers ON DELETE CASCADE
+relationship_from_pp: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_sp: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ### location_location_table
 
-`parent_location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE`
-`child_power_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE`
-`relationship_from_pl: TEXT NOT NULL DEFAULT 'Relationship'`
-`relationship_from_cl: TEXT NOT NULL DEFAULT 'Relationship'`
+```
+parent_location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE
+child_power_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE
+relationship_from_pl: TEXT NOT NULL DEFAULT 'Relationship'
+relationship_from_cl: TEXT NOT NULL DEFAULT 'Relationship'
+```
 
 ### map_location_item
 
-`map_id: INTEGER NOT NULL REFERENCES maps ON DELETE CASCADE`
-`location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE`
-`map_contains: JSONB`
+```
+map_id: INTEGER NOT NULL REFERENCES maps ON DELETE CASCADE
+location_id: INTEGER NOT NULL REFERENCES locations ON DELETE CASCADE
+map_contains: JSONB
+```
 
 `location_id` is the location associated with `map_id` (basically, what location the map is _of_). `map_contains` is json with location ids (if applicable), coords and name of locations and items pictured on this map. Contains is where data will be found for landscape features such as rivers, mountains, forest names, etc that don't merit a location page of their own. Editable from map page, can be updated to link to a location at a later point. This should work by dropping a pin of some kind on the map (coords generated programmatically), which then brings up an interface to determine if it is linking to a child location (or not) and allows the item's identifying caption and description, if desired, to be specified. This interface should be accessible again by clicking on the item, both to edit and to view the description.
